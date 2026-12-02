@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101412">
+  <meta name="description" content="AURVIK — sua evolução, no seu ritmo.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>AURVIK — Your body. Your evolution.</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="AURVIK início"><span class="brand-mark">A</span><span>AURVIK</span></a>
+      <div class="side-label">MENU</div>
+      <nav class="nav-list" aria-label="Navegação principal">
+        <button class="nav-btn active" data-page="home"><span>⌂</span> Visão geral</button>
+        <button class="nav-btn" data-page="training"><span>↗</span> Treinos</button>
+        <button class="nav-btn" data-page="progress"><span>◷</span> Evolução</button>
+        <button class="nav-btn" data-page="profile"><span>◎</span> Meu perfil</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="upgrade-card"><span class="pill">EM BREVE</span><strong>AURVIK PLUS</strong><p>Mais ferramentas para acompanhar sua evolução.</p></div>
+        <p class="side-foot">YOUR BODY.<br>YOUR EVOLUTION.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">A</span><strong>AURVIK</strong></div>
+        <div class="top-greeting"><span class="eyebrow">SEU ESPAÇO DE EVOLUÇÃO</span><strong id="headerName">Olá, atleta</strong></div>
+        <button class="avatar" id="profileShortcut" aria-label="Abrir perfil">A</button>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="welcome-row">
+          <div><p class="eyebrow">QUARTA-FEIRA · SUA JORNADA CONTINUA</p><h1>Vamos evoluir<span class="green">.</span></h1><p class="muted">Pequenos passos. Consistência. Resultado.</p></div>
+          <div class="date-chip" id="todayLabel"></div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-copy"><span class="pill">SEU PONTO DE PARTIDA</span><h2>O progresso começa<br>com o próximo passo.</h2><p>Registre seus dados e acompanhe sua evolução ao longo do tempo.</p><button class="primary-btn" data-go="progress">Registrar evolução <span>↗</span></button></div>
+          <div class="hero-orbit"><div class="orbit-ring"></div><div class="orbit-core"><span>AV</span><small>EVOLUÇÃO</small></div></div>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Seu resumo</h2></div><span class="muted small">Dados deste dispositivo</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>PESO ATUAL</span><span class="stat-icon">↕</span></div><div class="stat-value"><strong id="homeWeight">—</strong><small>kg</small></div><p id="weightHint" class="muted">Registre seu primeiro peso</p></article>
+          <article class="stat-card"><div class="stat-top"><span>TREINOS</span><span class="stat-icon">↗</span></div><div class="stat-value"><strong id="homeWorkouts">0</strong><small>registros</small></div><p class="muted">Treinos concluídos</p></article>
+          <article class="stat-card"><div class="stat-top"><span>OBJETIVO</span><span class="stat-icon">◎</span></div><div class="stat-value objective-value"><strong id="homeGoal">Recomposição</strong></div><p class="muted">Seu foco atual</p></article>
+        </div>
+
+        <div class="section-heading"><div><span class="eyebrow">PRÓXIMOS PASSOS</span><h2>Continue de onde parou</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-go="training"><span class="quick-icon">↗</span><strong>Registrar treino</strong><small>Adicione uma sessão</small><span class="quick-arrow">→</span></button>
+          <button class="quick-card" data-go="progress"><span class="quick-icon">◷</span><strong>Atualizar peso</strong><small>Acompanhe as mudanças</small><span class="quick-arrow">→</span></button>
+          <button class="quick-card" data-go="profile"><span class="quick-icon">◎</span><strong>Completar perfil</strong><small>Defina seus objetivos</small><span class="quick-arrow">→</span></button>
+        </div>
+        <p class="disclaimer">AURVIK é uma ferramenta de acompanhamento. Metas de saúde e alimentação devem ser individualizadas com profissionais habilitados.</p>
+      </section>
+
+      <section class="page" id="page-training">
+        <div class="page-intro"><span class="eyebrow">AURVIK TRAIN</span><h1>Seus treinos<span class="green">.</span></h1><p class="muted">Registre suas sessões e acompanhe sua consistência.</p></div>
+        <div class="form-card">
+          <h2>Novo treino</h2>
+          <form id="workoutForm" class="form-grid">
+            <label>Nome do treino<input id="workoutName" required placeholder="Ex.: Peito e tríceps"></label>
+            <label>Data<input id="workoutDate" type="date" required></label>
+            <label class="full">Observações <textarea id="workoutNotes" rows="2" placeholder="Como foi o treino?"></textarea></label>
+            <button class="primary-btn full" type="submit">Salvar treino <span>＋</span></button>
+          </form>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">HISTÓRICO</span><h2>Treinos registrados</h2></div></div>
+        <div id="workoutList" class="record-list"><div class="empty-state">Seus treinos aparecerão aqui depois do primeiro registro.</div></div>
+      </section>
+
+      <section class="page" id="page-progress">
+        <div class="page-intro"><span class="eyebrow">AURVIK PROGRESS</span><h1>Sua evolução<span class="green">.</span></h1><p class="muted">Mais importante que um número é a trajetória.</p></div>
+        <div class="progress-layout">
+          <div class="form-card">
+            <h2>Registrar peso</h2>
+            <form id="weightForm" class="form-grid">
+              <label>Peso (kg)<input id="weightInput" type="number" min="20" max="400" step="0.1" placeholder="Ex.: 80,8" required></label>
+              <label>Data<input id="weightDate" type="date" required></label>
+              <button class="primary-btn full" type="submit">Salvar registro <span>＋</span></button>
+            </form>
+          </div>
+          <div class="stat-card current-weight"><span class="eyebrow">ÚLTIMO REGISTRO</span><div class="stat-value"><strong id="latestWeight">—</strong><small>kg</small></div><p class="muted" id="latestDate">Nenhum registro ainda</p></div>
+        </div>
+        <div class="section-heading"><div><span class="eyebrow">HISTÓRICO</span><h2>Registros de peso</h2></div></div>
+        <div id="weightList" class="record-list"><div class="empty-state">Registre seu peso para começar a visualizar seu histórico.</div></div>
+        <div class="form-card measurements">
+          <h2>Medidas corporais</h2><p class="muted small">Acompanhe medidas quando quiser. Não é necessário preencher tudo.</p>
+          <form id="measureForm" class="form-grid two">
+            <label>Cintura (cm)<input id="waistInput" type="number" min="1" max="300" step="0.1" placeholder="Ex.: 88"></label>
+            <label>Peitoral (cm)<input id="chestInput" type="number" min="1" max="300" step="0.1" placeholder="Ex.: 98"></label>
+            <label>Quadril (cm)<input id="hipInput" type="number" min="1" max="300" step="0.1" placeholder="Ex.: 100"></label>
+            <label>Data<input id="measureDate" type="date" required></label>
+            <button class="primary-btn full" type="submit">Salvar medidas <span>＋</span></button>
+          </form>
+          <div id="measureList" class="record-list compact"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div class="page-intro"><span class="eyebrow">AURVIK PROFILE</span><h1>Seu perfil<span class="green">.</span></h1><p class="muted">Configure sua jornada de acordo com seus objetivos.</p></div>
+        <div class="form-card">
+          <h2>Informações pessoais</h2>
+          <form id="profileForm" class="form-grid two">
+            <label>Como podemos chamar você?<input id="nameInput" maxlength="40" placeholder="Seu nome"></label>
+            <label>Idade<input id="ageInput" type="number" min="13" max="110" placeholder="Anos"></label>
+            <label>Altura (cm)<input id="heightInput" type="number" min="100" max="230" placeholder="Ex.: 172"></label>
+            <label>Peso inicial (kg)<input id="startWeightInput" type="number" min="20" max="400" step="0.1" placeholder="Ex.: 80,8"></label>
+            <label class="full">Objetivo principal<select id="goalInput"><option value="Recomposição">Recomposição corporal</option><option value="Emagrecimento">Emagrecimento</option><option value="Ganho de massa muscular">Ganho de massa muscular</option><option value="Condicionamento">Condicionamento físico</option><option value="Saúde e bem-estar">Saúde e bem-estar</option></select></label>
+            <button class="primary-btn full" type="submit">Salvar perfil <span>✓</span></button>
+          </form>
+        </div>
+        <div class="form-card account-card"><span class="pill">PROTÓTIPO 1.0</span><h2>Conta e sincronização</h2><p class="muted">Esta versão salva os dados apenas neste navegador. Login por e-mail, Google e Apple, sincronização na nuvem e contas multiusuário serão conectados na próxima etapa, com autenticação e regras de privacidade reais.</p></div>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Navegação móvel">
+      <button class="active" data-page="home"><span>⌂</span><small>Início</small></button>
+      <button data-page="training"><span>↗</span><small>Treinos</small></button>
+      <button data-page="progress"><span>◷</span><small>Evolução</small></button>
+      <button data-page="profile"><span>◎</span><small>Perfil</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <style>.bottom-nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}.bottom-nav button{min-width:0;padding-inline:2px}.bottom-nav small{font-size:10px}.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.preview-grid .stat-card{min-width:0}.preview-chat{white-space:pre-wrap;overflow-wrap:anywhere}.preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}</style>
   <title>AURVIK — Your body. Your evolution.</title>
 </head>
 <body>
@@ -18,7 +19,7 @@
       <nav class="nav-list" aria-label="Navegação principal">
         <button class="nav-btn active" data-page="home"><span>⌂</span> Visão geral</button>
         <button class="nav-btn" data-page="training"><span>↗</span> Treinos</button>
-        <button class="nav-btn" data-page="progress"><span>◷</span> Evolução</button>
+        <button class="nav-btn" data-page="nutri"><span>◉</span> Nutri</button><button class="nav-btn" data-page="ai"><span>✦</span> AI</button><button class="nav-btn" data-page="progress"><span>◷</span> Evolução</button>
         <button class="nav-btn" data-page="profile"><span>◎</span> Meu perfil</button>
       </nav>
       <div class="sidebar-bottom">
@@ -104,6 +105,8 @@
         </div>
       </section>
 
+<section class="page" id="page-nutri"><div class="page-intro"><span class="eyebrow">AURVIK NUTRI · GRATUITO</span><h1>Sua alimentação<span class="green">.</span></h1><p class="muted">Diário alimentar e metas pessoais.</p></div><div class="form-card"><h2>Resumo diário</h2><label>Data <input id="nutDate" type="date"></label><div id="nutSummary"></div><form id="nutGoal" class="form-grid"><label>Meta de kcal (opcional)<input name="goal" type="number" min="1" max="20000"></label><button class="primary-btn">Salvar meta</button></form></div><div class="form-card"><h2>Registrar refeição</h2><form id="nutMeal" class="form-grid"><label>Refeição<select name="type"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Outra</option></select></label><label>Alimento ou refeição<input name="name" required maxlength="100"></label><label>Calorias (kcal)<input name="kcal" type="number" min="0" max="20000" required></label><label>Proteína (g)<input name="protein" type="number" min="0" max="2000"></label><label>Carboidratos (g)<input name="carbs" type="number" min="0" max="2000"></label><label>Gorduras (g)<input name="fat" type="number" min="0" max="2000"></label><button class="primary-btn full">Salvar refeição</button></form><div id="nutList" class="record-list"></div></div><div class="form-card"><span class="pill">PREMIUM · CONCEITO</span><h2>Escanear refeição por foto</h2><p class="muted">Futuramente, estime alimentos e porções com IA e revise antes de salvar.</p><button class="train-btn" id="photoDemo">Experimentar fluxo demonstrativo</button><div id="photoResult"></div></div></section>
+<section class="page" id="page-ai"><div class="page-intro"><span class="eyebrow">AURVIK AI · PRÉVIA PREMIUM</span><h1>Seu assistente<span class="green">.</span></h1><p class="muted">Demonstração local com respostas predefinidas. Ainda não há IA conectada.</p></div><div class="form-card"><h2>Como posso ajudar?</h2><div class="preview-actions"><button class="train-btn" data-demo="meal">Ideias de refeições</button><button class="train-btn" data-demo="train">Meu próximo treino</button><button class="train-btn" data-demo="progress">Meu progresso</button></div><div id="aiChat" class="record-list preview-chat" aria-live="polite"></div><form id="aiForm" class="form-grid"><label>Mensagem<input name="message" required maxlength="300" placeholder="Pergunte sobre sua rotina"></label><button class="primary-btn">Enviar</button></form></div></section>
       <section class="page" id="page-profile">
         <div class="page-intro"><span class="eyebrow">AURVIK PROFILE</span><h1>Seu perfil<span class="green">.</span></h1><p class="muted">Configure sua jornada de acordo com seus objetivos.</p></div>
         <div class="form-card">
@@ -117,13 +120,13 @@
             <button class="primary-btn full" type="submit">Salvar perfil <span>✓</span></button>
           </form>
         </div>
-        <div class="form-card account-card"><span class="pill">EVOLUTION 1.2</span><h2>Conta e sincronização</h2><p class="muted">Versão 1.2 · Evolution</p><button type="button" class="primary-btn" id="checkUpdate">Verificar atualizações</button><p class="muted">Esta versão salva os dados apenas neste navegador. Login por e-mail, Google e Apple, sincronização na nuvem e contas multiusuário serão conectados na próxima etapa, com autenticação e regras de privacidade reais.</p></div>
+        <div class="form-card account-card"><span class="pill">2.0 · PRÉVIA</span><h2>Conta e sincronização</h2><p class="muted">Versão 2.0 · Prévia</p><button type="button" class="primary-btn" id="checkUpdate">Verificar atualizações</button><p class="muted">Esta versão salva os dados apenas neste navegador. Login por e-mail, Google e Apple, sincronização na nuvem e contas multiusuário serão conectados na próxima etapa, com autenticação e regras de privacidade reais.</p><div class="preview-actions"><button class="train-btn" data-account="E-mail">Entrar com e-mail</button><button class="train-btn" data-account="Google">Continuar com Google</button><button class="train-btn" data-account="Apple">Continuar com Apple</button></div><p id="accountStatus" class="muted">Modo visitante · armazenamento local · nuvem desconectada</p><button class="primary-btn" id="backupData">Exportar meus dados</button></div><div class="form-card"><span class="pill">PREMIUM · CONCEITO</span><h2>AURVIK Premium</h2><p>Foto de refeições e assistente inteligente.</p><p class="muted">Preço a definir. Nenhuma cobrança nesta prévia.</p></div>
       </section>
     </main>
     <nav class="bottom-nav" aria-label="Navegação móvel">
       <button class="active" data-page="home"><span>⌂</span><small>Início</small></button>
       <button data-page="training"><span>↗</span><small>Treinos</small></button>
-      <button data-page="progress"><span>◷</span><small>Evolução</small></button>
+      <button data-page="nutri"><span>◉</span><small>Nutri</small></button><button data-page="ai"><span>✦</span><small>AI</small></button><button data-page="progress"><span>◷</span><small>Evolução</small></button>
       <button data-page="profile"><span>◎</span><small>Perfil</small></button>
     </nav>
   </div>
@@ -131,5 +134,6 @@
   <script src="app.js"></script>
   <script src="train.js"></script>
   <script src="evolution.js"></script><script>document.getElementById("checkUpdate").onclick=async()=>{try{if("serviceWorker" in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();}location.reload();}catch(e){toast("Não foi possível verificar. Tente novamente.");}};</script>
+<script src="preview2.js"></script>
 </body>
 </html>

@@ -17,4 +17,30 @@ const suggestionBox=document.querySelector('#page-ai .preview-actions');let cate
 function showTopics(){suggestionBox.style.display='block';suggestionBox.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">'+Object.keys(topics).map(k=>'<button type="button" class="train-btn" data-cat="'+k+'" aria-pressed="'+(k===category)+'" style="'+(k===category?'border:1px solid #b4f65a;color:#b4f65a':'')+'">'+k+'</button>').join('')+'</div><p class="eyebrow">SUGESTÕES PARA VOCÊ</p><div style="display:grid;gap:8px">'+topics[category].map(([q],i)=>'<button type="button" class="train-btn" style="text-align:left;padding:12px" data-topic="'+i+'">'+escapeHtml(q)+' ↗</button>').join('')+'</div>';}
 suggestionBox.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cat){category=b.dataset.cat;showTopics();}else if(b.dataset.topic!==undefined){const [q,a]=topics[category][Number(b.dataset.topic)];chat(q,typeof a==='function'?a():a);}};showTopics();
 
+
+const mp=n.mealPlan ||= {objective:'recomp',checks:{}};
+const objectives={cut:['Emagrecimento','Priorize saciedade, vegetais e proteínas; ajuste a energia com orientação individual.'],bulk:['Hipertrofia','Inclua energia suficiente e proteínas distribuídas ao longo do dia.'],recomp:['Recomposição corporal','Combine treino de força, proteína e alimentação equilibrada.'],maintain:['Manutenção','Priorize variedade, regularidade e equilíbrio.']};
+const base=[
+['Cuscuz com ovos e mamão','Arroz, feijão, frango e salada','Iogurte natural e banana','Batata-doce, carne moída e legumes'],
+['Pão integral, ovos e banana','Arroz, feijão, carne moída e couve','Mamão com aveia','Frango, macaxeira e salada'],
+['Aveia, iogurte e banana','Arroz, feijão, peixe e legumes','Fruta e queijo','Omelete, cuscuz e tomate'],
+['Cuscuz, queijo e fruta','Arroz, feijão, frango e abóbora','Iogurte e aveia','Carne moída, batata e salada'],
+['Ovos, pão integral e mamão','Arroz, feijão, carne e cenoura','Banana e iogurte','Frango, batata-doce e legumes'],
+['Tapioca com ovos e fruta','Arroz, feijão, peixe e salada','Mamão e aveia','Sopa de legumes com frango e batata'],
+['Cuscuz com ovos e banana','Arroz, feijão, frango e legumes','Iogurte e fruta','Macaxeira, carne moída e salada']];
+const extras={cut:['',' + salada variada',' + fruta se houver fome',' + legumes'],bulk:[' + iogurte',' + porção adicional de arroz conforme necessidade',' + pão integral',' + porção adicional de carboidrato conforme necessidade'],recomp:['',' + vegetais variados',' + fonte de proteína se necessário',''],maintain:['',' + fruta da estação','','']};
+const localDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const monday=new Date();monday.setHours(12,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+let day=(new Date().getDay()+6)%7;
+const mealPanel=document.createElement('div');mealPanel.className='form-card';document.querySelector('#page-nutri .page-intro').after(mealPanel);
+function renderMealPlan(){
+const date=new Date(monday);date.setDate(date.getDate()+day);const key=localDate(date)+'/'+mp.objective;
+const items=base[day].map((m,i)=>m+extras[mp.objective][i]);
+const checked=mp.checks[key]||{};
+mealPanel.innerHTML='<span class="eyebrow">AURVIK MEAL PLAN · GRATUITO</span><h2>Alimente sua evolução.</h2><p class="muted">Modelos educativos para adultos, sem prescrição de porções ou calorias. Ajuste com nutricionista, especialmente se houver restrições alimentares.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0">'+Object.entries(objectives).map(([k,v])=>'<button type="button" class="train-btn" data-objective="'+k+'" aria-pressed="'+(k===mp.objective)+'" style="white-space:normal;min-height:44px;'+(k===mp.objective?'border:1px solid #b4f65a;color:#b4f65a':'')+'">'+v[0]+'</button>').join('')+'</div><p>'+objectives[mp.objective][1]+'</p><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0">'+['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((d,i)=>'<button type="button" class="train-btn" data-day="'+i+'" aria-pressed="'+(i===day)+'" style="padding:4px;min-height:44px;'+(i===day?'color:#b4f65a;border:1px solid #b4f65a':'')+'">'+d+'</button>').join('')+'</div><p class="muted">'+date.toLocaleDateString('pt-BR')+' · '+items.filter((_,i)=>checked[i]).length+' de 4 refeições marcadas</p>'+items.map((m,i)=>'<label style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #354039"><input type="checkbox" data-meal-check="'+i+'" '+(checked[i]?'checked':'')+' style="width:22px;height:22px;flex:none"><span><small>'+['Café da manhã','Almoço','Lanche','Jantar'][i]+'</small><br>'+escapeHtml(m)+'</span></label>').join('')+'<details style="margin-top:16px"><summary>Pré e pós-treino</summary><p>Antes: banana ou pão, conforme tolerância. Depois: uma das refeições com proteína e carboidratos. Nos dias de descanso, mantenha refeições equilibradas.</p></details><details style="margin-top:12px"><summary>Lista de compras básica</summary><p>Arroz, feijão, cuscuz, aveia, pão integral, tapioca, batata, macaxeira, ovos, frango, carne moída, peixe, iogurte, queijo, banana, mamão, tomate, folhas, cenoura e abóbora. Ajuste quantidades às porções e pessoas da casa.</p></details><p class="muted small">Marcar refeições não adiciona calorias ao diário. Registre as porções reais separadamente.</p>';
+}
+mealPanel.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.objective&&objectives[b.dataset.objective]){mp.objective=b.dataset.objective;save();renderMealPlan();}else if(b.dataset.day!==undefined){day=Number(b.dataset.day);renderMealPlan();}};
+mealPanel.onchange=e=>{if(e.target.dataset.mealCheck===undefined)return;const date=new Date(monday);date.setDate(date.getDate()+day);const key=localDate(date)+'/'+mp.objective;(mp.checks[key] ||= {})[e.target.dataset.mealCheck]=e.target.checked;save();renderMealPlan();};
+renderMealPlan();
+
 })();

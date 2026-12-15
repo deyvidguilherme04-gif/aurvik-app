@@ -43,6 +43,7 @@ $("measureForm").addEventListener("submit",e=>{
   ["waistInput","chestInput","hipInput"].forEach(id=>$(id).value=""); save(); toast("Medidas registradas!");
 });
 function render(){
+  renderCheckin();
   const p=state.profile||{};
   $("headerName").textContent=p.name?`Olá, ${p.name}`:"Olá, atleta";
   $("nameInput").value=p.name||""; $("ageInput").value=p.age||""; $("heightInput").value=p.height||""; $("startWeightInput").value=p.startWeight||""; $("goalInput").value=p.goal||"Recomposição";
@@ -58,5 +59,25 @@ function render(){
   $("measureList").innerHTML=state.measures.map(m=>`<div class="record-item"><div><strong>Medidas · ${dateLabel(m.date)}</strong><small>${m.waist?"Cintura "+m.waist+" cm · ":""}${m.chest?"Peitoral "+m.chest+" cm · ":""}${m.hip?"Quadril "+m.hip+" cm":""}</small></div><span class="record-value">＋</span></div>`).join("");
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+const checkin = state.checkin ||= {days:{},goal:null};
+let checkinWeek=0;
+const checkinDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function checkinDates(offset=0){
+ const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+offset*7);
+ return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(x.getDate()+i);return checkinDate(x);});
+}
+function checkinRecorded(date){return (state.workouts||[]).some(w=>w.date===date)||(state.train?.sessions||[]).some(w=>w.date===date);}
+function checkinConfirmed(date){return checkinRecorded(date)||checkin.days[date]===true;}
+function checkinGoal(){return Math.min(7,Math.max(1,Number(checkin.goal||state.train?.settings?.days||4)||4));}
+const checkinPanel=document.createElement('section');checkinPanel.className='form-card';checkinPanel.style.marginBottom='16px';
+document.querySelector('#page-home .welcome-row').after(checkinPanel);
+function renderCheckin(){
+ const dates=checkinDates(checkinWeek),now=checkinDate(new Date()),goal=checkinGoal(),count=dates.filter(d=>d<=now&&checkinConfirmed(d)).length;
+ checkinPanel.innerHTML=`<span class="eyebrow">AURVIK CHECK-IN</span><h2>Sua frequência semanal.</h2><p class="muted">Marque os dias em que treinou.</p><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button type="button" class="train-btn" data-check-week="-1" aria-label="Semana anterior">‹</button><small>${dateLabel(dates[0])} – ${dateLabel(dates[6])}</small><button type="button" class="train-btn" data-check-week="1" aria-label="Próxima semana" ${checkinWeek>=0?'disabled':''}>›</button></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0">${dates.map((d,i)=>{const auto=checkinRecorded(d),on=d<=now&&checkinConfirmed(d);return `<button type="button" class="train-btn" data-check-date="${d}" aria-label="${dateLabel(d)}${auto?' — treino registrado':''}" aria-pressed="${on}" ${d>now||auto?'disabled':''} style="margin:0;padding:8px 0;min-width:0;min-height:52px;${on?'background:var(--green);color:var(--bg);opacity:1':''}"><small>${['SEG','TER','QUA','QUI','SEX','SÁB','DOM'][i]}</small><strong style="display:block">${on?'✓':'○'}</strong></button>`}).join('')}</div><strong style="color:var(--green);font-size:24px">${count}/${goal}</strong> <small>dias da meta semanal</small><progress aria-label="Progresso da meta semanal" value="${Math.min(count,goal)}" max="${goal}" style="display:block;width:100%;accent-color:var(--green);margin:8px 0"></progress><label>Meta semanal <select id="checkinGoal">${Array.from({length:7},(_,i)=>`<option value="${i+1}" ${goal===i+1?'selected':''}>${i+1} dias</option>`).join('')}</select></label><p class="muted">Treinos registrados são marcados automaticamente. Dias sem marcação não significam descanso confirmado.</p>`;
+}
+checkinPanel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.checkWeek){checkinWeek=Math.min(0,checkinWeek+Number(b.dataset.checkWeek));renderCheckin();}else if(b.dataset.checkDate){const d=b.dataset.checkDate;if(d>checkinDate(new Date())||checkinRecorded(d))return;if(checkin.days[d])delete checkin.days[d];else checkin.days[d]=true;save();checkinPanel.querySelector('[data-check-date="'+d+'"]')?.focus();}});
+checkinPanel.addEventListener('change',e=>{if(e.target.id==='checkinGoal'){checkin.goal=Number(e.target.value);save();checkinPanel.querySelector('#checkinGoal')?.focus();}});
+
 render();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});

@@ -13,3 +13,16 @@
 #page-training .train-btn:focus-visible,#page-ai .train-btn:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 #page-ai .preview-actions .train-btn{text-align:left;min-height:58px;white-space:normal}
 [data-page="training"] span svg,.quick-icon svg{vertical-align:middle}
+
+/* NUTRI: balanced summary and native date control */
+.nut-date-field{display:grid;gap:8px;margin:16px 0;color:#b9c4bc;font-size:12px;font-weight:700;max-width:260px}
+#nutDate{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 12px;background:#0f1411;color:var(--text);color-scheme:dark;border:1px solid #303a33;border-radius:10px;font-size:16px}
+#nutDate:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.nut-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nut-summary-grid>.stat-card{grid-column:auto;min-width:0;padding:clamp(12px,3vw,20px);background:var(--panel2);display:grid;align-content:space-between;gap:10px}
+.nut-summary-grid>.stat-card>small{font-size:12px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.nut-summary-grid .nut-stat-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin:0;min-width:0;color:var(--text);line-height:1.25}
+.nut-stat-value strong{font:800 clamp(19px,3.4vw,28px)/1.2 Manrope,'DM Sans',sans-serif;letter-spacing:-.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+.nut-stat-value span{font-size:12px;color:var(--muted)}
+.nut-summary-note{font-size:13px;line-height:1.5;margin:12px 0 0}
+@media(max-width:650px){.nut-date-field{max-width:none}}

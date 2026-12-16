@@ -35,4 +35,4 @@ Esta é uma versão de protótipo para validação de interface e fluxo. Os dado
 - `app.js` — navegação e lógica local.
 - `manifest.webmanifest` — metadados PWA.
 - `sw.js` — cache básico offline.
-- `assets/icon.svg` — ícone.
+- `icon.svg` — ícone.

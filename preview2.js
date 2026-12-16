@@ -1,6 +1,14 @@
 (() => {
 const n=state.nutri ||= {goal:null,meals:[]};$('nutDate').value=isoToday;$('nutGoal').elements.goal.value=n.goal||'';
-function draw(){const meals=n.meals.filter(m=>m.date===$('nutDate').value);const totals=Object.fromEntries(['kcal','protein','carbs','fat'].map(k=>[k,Math.round(meals.reduce((a,m)=>a+(Number(m[k])||0),0)*100)/100]));$('nutSummary').innerHTML='<div class="preview-grid">'+[['Calorias',totals.kcal+' kcal'],['Proteína',totals.protein+' g'],['Carboidratos',totals.carbs+' g'],['Gorduras',totals.fat+' g']].map(([a,b])=>'<div class="stat-card"><small>'+a+'</small><h2>'+b+'</h2></div>').join('')+'</div><p class="muted">'+(n.goal?'Meta pessoal: '+n.goal+' kcal · '+Math.max(0,Math.round((n.goal-totals.kcal)*100)/100)+' kcal restantes':'Defina sua meta pessoal se desejar.')+'</p>';$('nutList').innerHTML=meals.map(m=>'<div class="record-item"><div><strong>'+escapeHtml(m.name)+'</strong><small>'+escapeHtml(m.type)+' · '+m.kcal+' kcal</small></div><button class="train-btn" data-delete="'+m.id+'">Remover</button></div>').join('')||'<p class="muted">Nenhuma refeição registrada.</p>';}
+const nutNumber=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2});
+function formatNut(value){const num=Number(value);return Number.isFinite(num)?nutNumber.format(num):'—';}
+function draw(){
+  const meals=n.meals.filter(m=>m.date===$('nutDate').value);
+  const totals=Object.fromEntries(['kcal','protein','carbs','fat'].map(k=>[k,Math.round(meals.reduce((a,m)=>a+(Number(m[k])||0),0)*100)/100]));
+  const stats=[['Calorias',totals.kcal,'kcal'],['Proteína',totals.protein,'g'],['Carboidratos',totals.carbs,'g'],['Gorduras',totals.fat,'g']];
+  $('nutSummary').innerHTML='<div class="nut-summary-grid">'+stats.map(([label,value,unit])=>'<div class="stat-card"><small>'+label+'</small><p class="nut-stat-value"><strong>'+formatNut(value)+'</strong> <span>'+unit+'</span></p></div>').join('')+'</div><p class="muted nut-summary-note">'+(n.goal?'Meta pessoal: '+formatNut(n.goal)+' kcal · '+formatNut(Math.max(0,Math.round((n.goal-totals.kcal)*100)/100))+' kcal restantes':'Defina sua meta pessoal se desejar.')+'</p>';
+  $('nutList').innerHTML=meals.map(m=>'<div class="record-item"><div><strong>'+escapeHtml(m.name)+'</strong><small>'+escapeHtml(m.type)+' · '+formatNut(m.kcal)+' kcal</small></div><button class="train-btn" data-delete="'+m.id+'">Remover</button></div>').join('')||'<p class="muted">Nenhuma refeição registrada.</p>';
+}
 function numeric(raw,min,max,optional){const s=String(raw??'').trim();if(!s)return optional?null:undefined;const v=Number(s);return Number.isFinite(v)&&v>=min&&v<=max?v:undefined;}
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;}
 $('nutDate').onchange=draw;

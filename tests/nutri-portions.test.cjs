@@ -9,6 +9,20 @@ let saved;
 const c=vm.createContext({n,document:{activeElement:null,createElement:()=>panel,querySelector:()=>({after:()=>{}})},escapeHtml:String,visualIcons:{cut:'',bulk:'',progress:'',maintain:''},objectiveIcons:{cut:'cut',bulk:'bulk',recomp:'progress',maintain:'maintain'},save:()=>{saved=JSON.parse(JSON.stringify(n));}});
 vm.runInContext(mealCode,c);
 const get=expr=>vm.runInContext(expr,c);
+const goals=['cut','bulk','recomp','maintain'];
+for(let day=0;day<7;day++){
+ for(let meal=0;meal<4;meal++){
+  const combinations=goals.map(g=>get('portionIds('+day+','+meal+','+JSON.stringify(g)+')').filter(x=>x!=='azeite').sort().join(' '));
+  assert.equal(new Set(combinations).size,4,'same day/meal repeated across objectives');
+ }
+}
+for(const goal of goals){
+ const breakfasts=Array.from({length:7},(_,day)=>get('portionIds('+day+',0,'+JSON.stringify(goal)+')').sort().join(' '));
+ assert.equal(new Set(breakfasts).size,7);
+ assert.ok(breakfasts.filter(x=>x.includes('cuscuz')).length<=1);
+}
+assert.ok(get("portionExample('arroz','cut').amount").includes('20 g'));
+assert.ok(get("portionExample('feijao','cut').amount").includes('80 g'));
 for(const goal of ['cut','bulk','recomp','maintain']){
  panel.onclick({target:{closest:()=>({dataset:{objective:goal}})}});
  for(let day=0;day<7;day++){
@@ -18,7 +32,7 @@ for(const goal of ['cut','bulk','recomp','maintain']){
  assert.equal((html.match(/Medidas de referência/g)||[]).length,4);
  assert.ok(html.includes('À vontade, conforme fome e saciedade'));
  assert.ok(html.includes('Azeite, se utilizado'));
- assert.ok(html.includes('≈ 20 g')&&html.includes('≈ 80 g'));
+
  assert.ok(!/undefined|NaN/.test(html));
  for(let meal=0;meal<4;meal++){
  const ids=get('portionIds('+day+','+meal+','+JSON.stringify(goal)+')');
@@ -26,6 +40,8 @@ for(const goal of ['cut','bulk','recomp','maintain']){
  for(const id of ids){
  const portion=get('portionExample('+JSON.stringify(id)+','+JSON.stringify(goal)+')');
  assert.ok(portion.name&&portion.amount);
+ assert.ok(html.includes(portion.name));
+ assert.ok(html.includes(get('mealTitle('+day+','+meal+','+JSON.stringify(goal)+')')));
  }
  }
  if(goal==='bulk'||goal==='recomp')assert.ok(html.includes('Duas medidas iguais'));
@@ -39,4 +55,4 @@ assert.ok(Object.values(saved.mealPlan.shopping).some(x=>x.Arroz));
 assert.equal(get("portionExample('doce','cut').amount").includes('100 g'),true);
 assert.equal(get("portionExample('salada','bulk').amount"),'À vontade, conforme fome e saciedade');
 assert.equal(get("portionExample('azeite','bulk').extra"),'');
-console.log('PASS: 28 combinações objetivo/dia, 112 refeições; referências, categorias, conversões e persistência simulada.');
+console.log('PASS: 28 combinações objetivo/dia, 112 refeições; referências, categorias, conversões, 4 cardápios realmente distintos, cafés variados e persistência simulada.');

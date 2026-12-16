@@ -35,6 +35,8 @@ suggestionBox.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.d
 
 
 const mp=n.mealPlan ||= {objective:'recomp',checks:{}};
+if(!['cut','bulk','recomp','maintain'].includes(mp.objective))mp.objective='recomp';
+mp.checks ||= {};
 const objectives={cut:['Emagrecimento','Priorize saciedade, vegetais e proteínas; ajuste a energia com orientação individual.'],bulk:['Hipertrofia','Inclua energia suficiente e proteínas distribuídas ao longo do dia.'],recomp:['Recomposição corporal','Combine treino de força, proteína e alimentação equilibrada.'],maintain:['Manutenção','Priorize variedade, regularidade e equilíbrio.']};
 const objectiveLabels={cut:'Perder peso',bulk:'Ganhar massa muscular',recomp:'Reduzir gordura e ganhar músculos',maintain:'Manter o peso atual'};
 const base=[
@@ -46,8 +48,81 @@ const base=[
 ['Tapioca com ovos e fruta','Arroz, feijão, peixe e salada','Mamão e aveia','Sopa de legumes com frango e batata'],
 ['Cuscuz com ovos e banana','Arroz, feijão, frango e legumes','Iogurte natural sem açúcar adicionado e fruta','Macaxeira, carne moída e salada']];
 const extras={cut:['',' + salada variada',' + fruta se houver fome',' + legumes'],bulk:[' + iogurte natural sem açúcar adicionado',' + porção adicional de arroz conforme necessidade',' + pão integral',' + porção adicional de carboidrato conforme necessidade'],recomp:['',' + vegetais variados',' + fonte de proteína se necessário',''],maintain:['',' + fruta da estação','','']};
+// Educational measurement references, not recommended meal amounts.
+// TBCA verified: rice BRC0018A, beans BRC0001T, chicken BRC0997F, fine oats (15 g).
+// Other household equivalents are rounded illustrations: weigh the actual edible serving.
+const portionRefs={
+ cuscuz:['Cuscuz de milho cozido',25,'colher de sopa cheia','carb'],
+ ovos:['Ovo preparado, sem casca',50,'unidade média','protein'],
+ mamao:['Mamão sem casca e sementes',100,'fatia pequena','fruit'],
+ arroz:['Arroz branco cozido',20,'colher de sopa cheia','carb'],
+ feijao:['Feijão carioca cozido (grão e caldo)',80,'concha rasa','protein'],
+ frango:['Peito de frango grelhado',100,'filé pequeno','protein'],
+ carne:['Carne bovina preparada, sem osso',100,'bife pequeno','protein'],
+ moida:['Carne moída cozida',25,'colher de sopa cheia','protein'],
+ peixe:['Peixe preparado, sem espinhas',100,'filé pequeno','protein'],
+ salada:['Salada de folhas e tomate',null,'À vontade, conforme fome e saciedade','veg'],
+ legumes:['Legumes sem amido (ex.: abobrinha, chuchu, brócolis)',null,'À vontade, conforme fome e saciedade','veg'],
+ couve:['Couve preparada',null,'À vontade, conforme fome e saciedade','veg'],
+ abobora:['Abóbora cozida',null,'À vontade, conforme fome e saciedade','veg'],
+ cenoura:['Cenoura cozida',null,'À vontade, conforme fome e saciedade','veg'],
+ tomate:['Tomate',null,'À vontade, conforme fome e saciedade','veg'],
+ iogurte:['Iogurte natural sem açúcar adicionado',170,'pote de 170 g (confira rótulo)','protein'],
+ banana:['Banana sem casca',80,'unidade média','fruit'],
+ fruta:['Fruta da estação (parte comestível)',100,'porção pesada de referência; tamanho varia','fruit'],
+ doce:['Batata-doce cozida, sem casca',100,'pedaço médio','carb'],
+ batata:['Batata cozida, sem casca',100,'unidade pequena','carb'],
+ macaxeira:['Macaxeira cozida, sem casca',100,'pedaço médio','carb'],
+ pao:['Pão integral',25,'fatia (confira rótulo)','carb'],
+ aveia:['Aveia em flocos finos, seca',15,'colher de sopa cheia','carb'],
+ mucarela:['Queijo muçarela',20,'fatia','protein'],
+ coalho:['Queijo coalho',30,'fatia pequena','protein'],
+ omelete:['Omelete preparado',50,'porção equivalente a um ovo, sem recheio','protein'],
+ tapioca:['Goma de tapioca hidratada, antes do preparo',20,'colher de sopa cheia','carb'],
+ azeite:['Azeite, se utilizado',5,'colher de chá (aprox.)','fat']
+};
+const portionMeals=[
+ [['cuscuz','ovos','mamao'],['arroz','feijao','frango','salada'],['iogurte','banana'],['doce','moida','legumes']],
+ [['pao','ovos','banana'],['arroz','feijao','moida','couve'],['mamao','aveia'],['frango','macaxeira','salada']],
+ [['aveia','iogurte','banana'],['arroz','feijao','peixe','legumes'],['fruta','mucarela'],['omelete','cuscuz','tomate']],
+ [['cuscuz','coalho','fruta'],['arroz','feijao','frango','abobora'],['iogurte','aveia'],['moida','batata','salada']],
+ [['ovos','pao','mamao'],['arroz','feijao','carne','cenoura'],['banana','iogurte'],['frango','doce','legumes']],
+ [['tapioca','ovos','fruta'],['arroz','feijao','peixe','salada'],['mamao','aveia'],['legumes','frango','batata']],
+ [['cuscuz','ovos','banana'],['arroz','feijao','frango','legumes'],['iogurte','fruta'],['macaxeira','moida','salada']]
+];
+const portionGuidance={
+ cut:'Emagrecimento: mantenha refeições completas; ajuste porções com base na fome, saciedade e orientação profissional, sem reduzir automaticamente os alimentos.',
+ bulk:'Hipertrofia: o exemplo mostra a conversão de uma ou duas medidas de carboidrato; a necessidade real depende da rotina, apetite e orientação profissional.',
+ recomp:'Recomposição: combine fontes de proteína, carboidratos e vegetais. O exemplo compara medidas de proteína, sem fixar meta individual.',
+ maintain:'Manutenção: use as medidas como referência para organizar uma alimentação variada e ajustar as porções à rotina e à saciedade.'
+};
+// A second measure is a conversion example, not a target or a maximum.
+function portionExample(id,objective){
+ const [name,grams,measure,group]=portionRefs[id];
+ if(grams===null)return {name,amount:measure,extra:''};
+ const extra=(objective==='bulk'&&group==='carb')||(objective==='recomp'&&group==='protein')
+   ? 'Duas medidas iguais ≈ '+(grams*2)+' g (exemplo de conversão).':'';
+ return {name,amount:'1 '+measure+' ≈ '+grams+' g',extra};
+}
+function portionIds(d,i,objective){
+ const ids=[...portionMeals[d][i]];
+ if(objective==='bulk'&&i===0&&!ids.includes('iogurte'))ids.push('iogurte');
+ if(objective==='bulk'&&i===2&&!ids.includes('pao'))ids.push('pao');
+ if(objective==='maintain'&&i===1)ids.push('fruta');
+ if(i===1||i===3){
+   if(!ids.some(id=>portionRefs[id][3]==='veg'))ids.push('salada');
+   ids.push('azeite');
+ }
+ return ids;
+}
+function renderPortions(d,i,objective){
+ return '<div style="padding:8px 0 12px 34px;display:grid;gap:8px;min-width:0;overflow-wrap:anywhere"><small class="muted">Medidas de referência · não são metas de consumo</small>'+portionIds(d,i,objective).map(id=>{
+   const item=portionExample(id,objective);
+   return '<div><strong style="font-size:13px">'+escapeHtml(item.name)+'</strong><br><span style="font-size:13px;color:#b4f65a">'+escapeHtml(item.amount)+'</span>'+(item.extra?'<br><small class="muted">'+escapeHtml(item.extra)+'</small>':'')+'</div>';
+ }).join('')+'</div>';
+}
 const swaps=[['Arroz, cuscuz, batata, macaxeira e tapioca','Alternativas de carboidratos; as porções não são equivalentes automaticamente.'],['Frango, peixe, carne e ovos','Escolha conforme preço e preferência; a quantidade de proteína varia.'],['Banana, mamão, maçã e frutas da estação','Varie conforme disponibilidade.'],['Feijão, lentilha e grão-de-bico','Alternativas de leguminosas; ajuste conforme tolerância.'],['Iogurte natural e queijo','Opções lácteas diferentes, não equivalentes em nutrientes. Confira restrições e rótulos.']];
-const shoppingGroups={'Grãos e raízes':['Arroz','Feijão','Cuscuz','Aveia em flocos','Pão integral','Tapioca','Batata','Batata-doce','Macaxeira'],'Proteínas e laticínios':['Ovos','Frango','Carne moída','Peixe','Iogurte natural sem açúcar adicionado','Queijo muçarela ou coalho'],'Frutas e verduras':['Banana','Mamão','Frutas da estação','Tomate','Folhas','Cenoura','Abóbora','Couve']};
+const shoppingGroups={'Grãos e raízes':['Arroz','Feijão','Cuscuz','Aveia em flocos','Pão integral','Tapioca','Batata','Batata-doce','Macaxeira'],'Proteínas e laticínios':['Ovos','Frango','Carne moída','Peixe','Iogurte natural sem açúcar adicionado','Queijo muçarela ou coalho'],'Temperos':['Azeite (se utilizado)'],'Frutas e verduras':['Banana','Mamão','Frutas da estação','Tomate','Folhas','Cenoura','Abóbora','Couve']};
 const localDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const monday=new Date();monday.setHours(12,0,0,0);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
 let day=(new Date().getDay()+6)%7;
@@ -61,7 +136,7 @@ const date=new Date(monday);date.setDate(date.getDate()+day);const key=localDate
 const items=base[day].map((m,i)=>m+extras[mp.objective][i]);
 const checked=mp.checks[key]||{};
 const weekDone=base.reduce((sum,_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);const c=mp.checks[localDate(d)+'/'+mp.objective]||{};return sum+[0,1,2,3].filter(j=>c[j]===true).length;},0);
-mealPanel.innerHTML='<span class="eyebrow">AURVIK MEAL PLAN · GRATUITO</span><h2>Alimente sua evolução.</h2><p class="muted">Modelos educativos para adultos, sem prescrição de porções ou calorias. Ajuste com nutricionista, especialmente se houver restrições alimentares.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0">'+Object.entries(objectives).map(([k,v])=>'<button type="button" class="train-btn" data-objective="'+k+'" aria-pressed="'+(k===mp.objective)+'" style="white-space:normal;overflow-wrap:anywhere;min-height:76px;padding:10px 8px;text-align:left;line-height:1.3;'+(k===mp.objective?'border:1px solid #b4f65a;color:#b4f65a':'')+'"><span style="display:block;color:var(--green);margin-bottom:6px">'+visualIcons[objectiveIcons[k]]+'</span><strong style="display:block;font-size:14px">'+v[0]+'</strong><span style="display:block;font-size:12px;font-weight:400;color:#b7c3ba;margin-top:5px">'+objectiveLabels[k]+'</span></button>').join('')+'</div><p>'+objectives[mp.objective][1]+'</p><div style="margin:16px 0"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Progresso semanal</strong><small>'+weekDone+' / 28</small></div><progress aria-label="Refeições marcadas na semana" value="'+weekDone+'" max="28" style="width:100%;height:10px;accent-color:#b4f65a"></progress><p class="muted small">Acompanhe sua rotina sem obrigação de completar todas as refeições.</p></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0">'+['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((d,i)=>'<button type="button" class="train-btn" data-day="'+i+'" aria-pressed="'+(i===day)+'" style="padding:4px;min-height:44px;'+(i===day?'color:#b4f65a;border:1px solid #b4f65a':'')+'">'+d+'</button>').join('')+'</div><p class="muted">'+date.toLocaleDateString('pt-BR')+' · '+items.filter((_,i)=>checked[i]).length+' de 4 refeições marcadas</p>'+items.map((m,i)=>'<label style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #354039"><input type="checkbox" data-meal-check="'+i+'" '+(checked[i]?'checked':'')+' style="width:22px;height:22px;flex:none"><span><small>'+['Café da manhã','Almoço','Lanche','Jantar'][i]+'</small><br>'+escapeHtml(m)+'</span></label>').join('')+'<details style="margin-top:16px"><summary>Pré e pós-treino</summary><p>Antes: banana ou pão integral, conforme tolerância. Depois: uma das refeições com proteína e carboidratos. Nos dias de descanso, mantenha refeições equilibradas.</p></details><details style="margin-top:12px"><summary>Lista de compras básica</summary><p class="muted">Lista básica da semana. Ajuste quantidades às porções e pessoas da casa.</p>'+Object.entries(shoppingGroups).map(([group,foods])=>'<h3>'+escapeHtml(group)+'</h3>'+foods.map(food=>'<label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" data-shopping="'+escapeHtml(food)+'" '+(mp.shopping?.[localDate(monday)]?.[food]===true?'checked':'')+' style="width:22px;height:22px;flex:none"><span>'+escapeHtml(food)+'</span></label>').join('')).join('')+'</details><details style="margin-top:12px"><summary style="padding:12px 0;font-size:16px">Substituições econômicas</summary>'+swaps.map(([a,b])=>'<p><strong>'+escapeHtml(a)+'</strong><br><span class="muted">'+escapeHtml(b)+'</span></p>').join('')+'<p class="muted small">Sugestões educativas, sem equivalência de porções ou calorias.</p></details><details style="margin-top:12px"><summary style="padding:12px 0;font-size:16px">Como escolher os alimentos?</summary><p><strong>Iogurte natural:</strong> procure a versão sem açúcar adicionado. Pode ser integral ou desnatado, conforme sua preferência.</p><p><strong>Pão integral:</strong> confira a porcentagem de ingredientes integrais na embalagem.</p><p><strong>Queijo:</strong> muçarela, coalho, minas frescal ou ricota são opções. Escolha conforme preço e preferência; as porções podem variar.</p><p><strong>Zero, diet e light:</strong> zero indica ausência ou quantidade muito baixa do nutriente indicado; diet atende a restrições específicas; light indica redução de algum nutriente ou energia. Não são necessariamente mais saudáveis. Confira o rótulo.</p><p><strong>Aveia:</strong> prefira aveia em flocos sem açúcar adicionado.</p></details><p class="muted small">Marcar refeições não adiciona calorias ao diário. Registre as porções reais separadamente.</p>';
+mealPanel.innerHTML='<span class="eyebrow">AURVIK MEAL PLAN · GRATUITO</span><h2>Alimente sua evolução.</h2><p class="muted">Modelos educativos para adultos. Cada quantidade é uma referência de medida, não uma porção recomendada, limite ou prescrição. Ajuste com nutricionista; não destinado a menores, gestantes ou pessoas com condições clínicas sem orientação.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0">'+Object.entries(objectives).map(([k,v])=>'<button type="button" class="train-btn" data-objective="'+k+'" aria-pressed="'+(k===mp.objective)+'" style="white-space:normal;overflow-wrap:anywhere;min-height:76px;padding:10px 8px;text-align:left;line-height:1.3;'+(k===mp.objective?'border:1px solid #b4f65a;color:#b4f65a':'')+'"><span style="display:block;color:var(--green);margin-bottom:6px">'+visualIcons[objectiveIcons[k]]+'</span><strong style="display:block;font-size:14px">'+v[0]+'</strong><span style="display:block;font-size:12px;font-weight:400;color:#b7c3ba;margin-top:5px">'+objectiveLabels[k]+'</span></button>').join('')+'</div><p>'+objectives[mp.objective][1]+'</p><div style="border:1px solid #354039;border-radius:12px;padding:12px;margin:12px 0"><strong>Porções e medidas caseiras</strong><p class="muted small">'+escapeHtml(portionGuidance[mp.objective])+'</p><p class="muted small">Vegetais sem amido: à vontade, conforme saciedade (não são isentos de calorias). Batata, batata-doce e macaxeira são fontes de carboidratos; milho também não entra na categoria livre. Use azeite e molhos com moderação: meça o azeite separadamente e pese o molho servido (em vez de presumir que uma colher tenha o mesmo peso para todos os molhos); confira o rótulo. Pesos referem-se à parte comestível e ao preparo indicado; utensílios variam.</p></div><div style="margin:16px 0"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Progresso semanal</strong><small>'+weekDone+' / 28</small></div><progress aria-label="Refeições marcadas na semana" value="'+weekDone+'" max="28" style="width:100%;height:10px;accent-color:#b4f65a"></progress><p class="muted small">Acompanhe sua rotina sem obrigação de completar todas as refeições.</p></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:12px 0">'+['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map((d,i)=>'<button type="button" class="train-btn" data-day="'+i+'" aria-pressed="'+(i===day)+'" style="padding:4px;min-height:44px;'+(i===day?'color:#b4f65a;border:1px solid #b4f65a':'')+'">'+d+'</button>').join('')+'</div><p class="muted">'+date.toLocaleDateString('pt-BR')+' · '+items.filter((_,i)=>checked[i]).length+' de 4 refeições marcadas</p>'+items.map((m,i)=>'<label style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #354039"><input type="checkbox" data-meal-check="'+i+'" '+(checked[i]?'checked':'')+' style="width:22px;height:22px;flex:none"><span><small>'+['Café da manhã','Almoço','Lanche','Jantar'][i]+'</small><br>'+escapeHtml(m)+'</span></label>'+renderPortions(day,i,mp.objective)).join('')+'<details style="margin-top:16px"><summary>Pré e pós-treino</summary><p>Antes: banana ou pão integral, conforme tolerância. Depois: uma das refeições com proteína e carboidratos. Nos dias de descanso, mantenha refeições equilibradas.</p></details><details style="margin-top:12px"><summary>Lista de compras básica</summary><p class="muted">Lista básica da semana. Ajuste quantidades às porções e pessoas da casa.</p>'+Object.entries(shoppingGroups).map(([group,foods])=>'<h3>'+escapeHtml(group)+'</h3>'+foods.map(food=>'<label style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" data-shopping="'+escapeHtml(food)+'" '+(mp.shopping?.[localDate(monday)]?.[food]===true?'checked':'')+' style="width:22px;height:22px;flex:none"><span>'+escapeHtml(food)+'</span></label>').join('')).join('')+'</details><details style="margin-top:12px"><summary style="padding:12px 0;font-size:16px">Substituições econômicas</summary>'+swaps.map(([a,b])=>'<p><strong>'+escapeHtml(a)+'</strong><br><span class="muted">'+escapeHtml(b)+'</span></p>').join('')+'<p class="muted small">Sugestões educativas, sem equivalência de porções ou calorias.</p></details><details style="margin-top:12px"><summary style="padding:12px 0;font-size:16px">Como escolher os alimentos?</summary><p><strong>Iogurte natural:</strong> procure a versão sem açúcar adicionado. Pode ser integral ou desnatado, conforme sua preferência.</p><p><strong>Pão integral:</strong> confira a porcentagem de ingredientes integrais na embalagem.</p><p><strong>Queijo:</strong> muçarela, coalho, minas frescal ou ricota são opções. Escolha conforme preço e preferência; as porções podem variar.</p><p><strong>Zero, diet e light:</strong> zero indica ausência ou quantidade muito baixa do nutriente indicado; diet atende a restrições específicas; light indica redução de algum nutriente ou energia. Não são necessariamente mais saudáveis. Confira o rótulo.</p><p><strong>Aveia:</strong> prefira aveia em flocos sem açúcar adicionado.</p></details><details style="margin-top:12px"><summary>Referências e limites</summary><p>Guia Alimentar para a População Brasileira (Ministério da Saúde) e <a href="https://www.tbca.net.br/" target="_blank" rel="noopener noreferrer">TBCA</a>, medidas caseiras. <a href="https://www.gov.br/saude/pt-br/assuntos/saude-brasil/eu-quero-me-alimentar-melhor/Documentos/pdf/guia_alimentar_populacao_brasileira_2ed.pdf" target="_blank" rel="noopener noreferrer">Guia Alimentar</a>. As equivalências não verificadas individualmente são estimativas arredondadas e devem ser pesadas. Não calcula necessidades energéticas nem monta dieta individual. Validação por nutricionista pendente.</p></details><p class="muted small">Marcar refeições não adiciona calorias ao diário. Registre as porções reais separadamente.</p>';
 mealPanel.querySelectorAll('details').forEach((d,i)=>{if(openSections[i])d.open=true;});
 if(focusKey){const next=Array.from(mealPanel.querySelectorAll('button,input')).find(el=>el.dataset[focusKey]===focusValue);next?.focus({preventScroll:true});}
 }

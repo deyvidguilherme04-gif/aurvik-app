@@ -56,3 +56,45 @@ assert.equal(get("portionExample('doce','cut').amount").includes('100 g'),true);
 assert.equal(get("portionExample('salada','bulk').amount"),'À vontade, conforme fome e saciedade');
 assert.equal(get("portionExample('azeite','bulk').extra"),'');
 console.log('PASS: 28 combinações objetivo/dia, 112 refeições; referências, categorias, conversões, 4 cardápios realmente distintos, cafés variados e persistência simulada.');
+
+// Individual substitutions are educational references, never log entries.
+panel.onclick({target:{closest:()=>({dataset:{objective:'cut'}})}});
+panel.onclick({target:{closest:()=>({dataset:{day:'0'}})}});
+assert.ok(get("swapOptions(0,0,'cut','pao')").includes('cuscuz'));
+assert.ok(!get("swapOptions(0,0,'cut','pao')").includes('frango'));
+const estimate=get("swapEstimate('pao','cuscuz')");
+assert.equal(estimate.grams,49);
+assert.deepEqual(Array.from(estimate.values),[55.4,1.1,12.4,0.3]);
+assert.equal(get("swapEstimate('pao','frango')"),null);
+assert.equal(get("setSwap(0,0,'cut','pao','frango')"),false);
+assert.equal(get("setSwap(0,0,'cut','arroz','cuscuz')"),false);
+const prior=JSON.parse(JSON.stringify(saved));
+panel.onchange({target:{dataset:{swap:'0/pao'},value:'cuscuz'}});
+assert.equal(get("storedSwap(0,0,'cut','pao')"),'cuscuz');
+assert.equal(get("storedSwap(1,0,'cut','pao')"),'pao');
+assert.equal(get("storedSwap(0,0,'maintain','pao')"),'pao');
+assert.ok(panel.innerHTML.includes('Cuscuz · Ovos · Mamão'));
+assert.ok(panel.innerHTML.includes('49 g'));
+assert.ok(panel.innerHTML.includes('Original: Pão de forma integral'));
+assert.deepEqual(saved.meals,prior.meals);
+assert.deepEqual(saved.mealPlan.checks,prior.mealPlan.checks);
+assert.deepEqual(saved.mealPlan.shopping,prior.mealPlan.shopping);
+assert.equal(saved.goal,prior.goal);
+const persisted=JSON.parse(JSON.stringify(saved.mealPlan));
+get('mp.substitutions='+JSON.stringify(persisted.substitutions));
+assert.equal(get("storedSwap(0,0,'cut','pao')"),'cuscuz');
+panel.onchange({target:{dataset:{swap:'0/pao'},value:'pao'}});
+assert.equal(get("storedSwap(0,0,'cut','pao')"),'pao');
+assert.ok(panel.innerHTML.includes('Pão integral · Ovos · Mamão'));
+for(const goal of goals)for(let day=0;day<7;day++)for(let meal=0;meal<4;meal++){
+ const ids=get('portionIds('+day+','+meal+','+JSON.stringify(goal)+')');
+ for(const id of ids){
+  const args=[day,meal,goal,id].map(JSON.stringify).join(',');
+  for(const option of get('swapOptions('+args+')')){
+   const e=get('swapEstimate('+JSON.stringify(id)+','+JSON.stringify(option)+')');
+   assert.ok(e.grams>0&&Number.isFinite(e.grams)&&e.values.every(x=>Number.isFinite(x)&&x>=0));
+   assert.ok(!ids.includes(option));
+  }
+ }
+}
+console.log('PASS: substituições, cálculo, grupos, isolamento, reversão, dados anteriores e opções válidas.');

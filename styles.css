@@ -19,8 +19,9 @@
 /* Keep the visible frame on the wrapper: iOS native date inputs can size past their own border. */
 .nut-date-control{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;overflow:hidden;padding:0 12px;background:#0f1411;border:1px solid #303a33;border-radius:10px}
 .nut-date-control:focus-within{outline:2px solid var(--green);outline-offset:2px}
-#nutDate{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:44px;margin:0;padding:0;background:transparent;color:var(--text);color-scheme:dark;border:0;border-radius:0;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
-#nutDate::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left}
+#nutDate{display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:48px;margin:0;padding:12px 0;background:transparent;color:var(--text);color-scheme:dark;border:0;border-radius:0;font-size:18px;font-weight:700;line-height:24px;text-align:center;outline:none;-webkit-appearance:none;appearance:none}
+/* WebKit places the native date value at the top unless its line box and spacing are explicit. */
+#nutDate::-webkit-date-and-time-value{min-width:0;margin:0;padding:0;line-height:24px;text-align:center}
 .nut-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nut-summary-grid>.stat-card{grid-column:auto;min-width:0;padding:clamp(12px,3vw,20px);background:var(--panel2);display:grid;align-content:space-between;gap:10px}
 .nut-summary-grid>.stat-card>small{font-size:12px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}

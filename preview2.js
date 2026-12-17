@@ -186,8 +186,11 @@ function swapEstimate(base,target){
  const values=b.slice(0,4).map(v=>Math.round(v*adjusted/100*10)/10);
  return {grams:adjusted,values,description:b[4],metric:metric===1?'proteína':'carboidrato'};
 }
+function validMealSlot(d,i,objective){
+ return Number.isInteger(d)&&d>=0&&d<7&&Number.isInteger(i)&&i>=0&&i<4&&Object.hasOwn(menus,objective);
+}
 function swapOptions(d,i,objective,base){
- if(!Object.hasOwn(swapNutrition,base))return [];
+ if(!validMealSlot(d,i,objective)||!Object.hasOwn(swapNutrition,base))return [];
  const original=portionIds(d,i,objective);
  return Object.keys(swapNutrition).filter(id=>id!==base&&!original.includes(id)&&swapEstimate(base,id));
 }
@@ -196,7 +199,7 @@ function storedSwap(d,i,objective,base){
  return swapOptions(d,i,objective,base).includes(id)?id:base;
 }
 function setSwap(d,i,objective,base,target){
- if(!portionIds(d,i,objective).includes(base)||!swapOptions(d,i,objective,base).length)return false;
+ if(!validMealSlot(d,i,objective)||!portionIds(d,i,objective).includes(base)||!swapOptions(d,i,objective,base).length)return false;
  if(target!==base&&!swapOptions(d,i,objective,base).includes(target))return false;
  const entry=((mp.substitutions ||= {})[swapKey(d,objective)] ||= {});
  const meal=(entry[i] ||= {});
@@ -238,8 +241,8 @@ mealPanel.innerHTML='<span class="eyebrow">AURVIK MEAL PLAN · GRATUITO</span><h
 mealPanel.querySelectorAll('details').forEach((d,i)=>{if(openSections[i])d.open=true;});
 if(focusKey){const next=Array.from(mealPanel.querySelectorAll('button,input,select')).find(el=>el.dataset[focusKey]===focusValue);next?.focus({preventScroll:true});}
 }
-mealPanel.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.objective&&objectives[b.dataset.objective]){mp.objective=b.dataset.objective;save();renderMealPlan();}else if(b.dataset.day!==undefined){day=Number(b.dataset.day);renderMealPlan();}};
-mealPanel.onchange=e=>{if(e.target.dataset.swap!==undefined){const [i,base]=e.target.dataset.swap.split('/');if(/^[0-3]$/.test(i)&&setSwap(day,Number(i),mp.objective,base,e.target.value))renderMealPlan();return;}if(e.target.dataset.shopping!==undefined){const food=e.target.dataset.shopping;if(!Object.values(shoppingGroups).flat().includes(food))return;((mp.shopping ||= {})[localDate(monday)] ||= {})[food]=e.target.checked;save();return;}if(e.target.dataset.mealCheck===undefined)return;const date=new Date(monday);date.setDate(date.getDate()+day);const key=localDate(date)+'/'+mp.objective;(mp.checks[key] ||= {})[e.target.dataset.mealCheck]=e.target.checked;save();renderMealPlan();};
+mealPanel.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.objective&&Object.hasOwn(objectives,b.dataset.objective)){mp.objective=b.dataset.objective;save();renderMealPlan();}else if(/^[0-6]$/.test(b.dataset.day)){day=Number(b.dataset.day);renderMealPlan();}};
+mealPanel.onchange=e=>{if(e.target.dataset.swap!==undefined){const [i,base]=e.target.dataset.swap.split('/');if(/^[0-3]$/.test(i)&&setSwap(day,Number(i),mp.objective,base,e.target.value))renderMealPlan();return;}if(e.target.dataset.shopping!==undefined){const food=e.target.dataset.shopping;if(!Object.values(shoppingGroups).flat().includes(food))return;((mp.shopping ||= {})[localDate(monday)] ||= {})[food]=e.target.checked;save();return;}if(!/^[0-3]$/.test(e.target.dataset.mealCheck)||typeof e.target.checked!=='boolean')return;const date=new Date(monday);date.setDate(date.getDate()+day);const key=localDate(date)+'/'+mp.objective;(mp.checks[key] ||= {})[e.target.dataset.mealCheck]=e.target.checked;save();renderMealPlan();};
 renderMealPlan();
 
 })();

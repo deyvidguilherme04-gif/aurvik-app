@@ -98,3 +98,14 @@ for(const goal of goals)for(let day=0;day<7;day++)for(let meal=0;meal<4;meal++){
  }
 }
 console.log('PASS: substituições, cálculo, grupos, isolamento, reversão, dados anteriores e opções válidas.');
+
+ // Reject malformed slot and objective inputs without changing persisted state.
+const beforeInvalid=JSON.stringify(saved);
+for(const expr of ["setSwap(-1,0,'cut','pao','cuscuz')","setSwap(7,0,'cut','pao','cuscuz')","setSwap(0,4,'cut','pao','cuscuz')","setSwap(0,0,'constructor','pao','cuscuz')","setSwap(0,0,'__proto__','pao','cuscuz')"])assert.equal(get(expr),false);
+const beforeHtml=panel.innerHTML;
+for(const dataset of [{day:'7'},{day:''},{day:'NaN'},{objective:'constructor'}])panel.onclick({target:{closest:()=>({dataset})}});
+panel.onchange({target:{dataset:{mealCheck:'__proto__'},checked:true}});
+panel.onchange({target:{dataset:{mealCheck:'4'},checked:true}});
+assert.equal(panel.innerHTML,beforeHtml);
+assert.equal(JSON.stringify(saved),beforeInvalid);
+console.log('PASS: invalid NUTRI slots and objectives rejected.');

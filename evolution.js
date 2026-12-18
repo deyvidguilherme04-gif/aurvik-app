@@ -16,12 +16,53 @@ const body=document.createElement('section');body.className='form-card';panel.af
 const muscleGroups={'Peito':['Supino reto','Supino com halteres','Flexão de braços'],'Costas':['Puxada frontal','Remada baixa','Remada com halteres'],'Quadríceps':['Agachamento','Leg press','Agachamento goblet'],'Posterior e glúteos':['Mesa flexora','Levantamento romeno','Elevação pélvica'],'Ombros':['Desenvolvimento com halteres','Elevação lateral'],'Bíceps':['Rosca direta','Rosca alternada'],'Tríceps':['Tríceps na polia','Tríceps francês'],'Panturrilhas':['Panturrilha em pé','Panturrilha sentada'],'Abdômen':['Abdominal no solo','Abdominal reverso']};
 let selected='Peito';
 function drawBody(){const counts=Object.fromEntries(Object.keys(muscleGroups).map(g=>[g,0]));for(const s of state.train?.sessions||[]){if(s.date<weekStart()||s.date>isoToday)continue;for(const e of s.exercises){const g=Object.keys(muscleGroups).find(g=>muscleGroups[g].includes(e.name));if(g)counts[g]+=e.logs.filter(l=>l.done&&l.reps>0).length;}}
-const shape=(g,d)=>'<path d="'+d+'" fill="url(#'+(counts[g]?'lit':'metal')+')" stroke="'+(selected===g?'#d8ffec':'#171e1a')+'" stroke-width="'+(selected===g?1.5:.8)+'" data-muscle="'+g+'" style="cursor:pointer"/>';
-function figure(back){
-const suffix=back?'Back':'Front';
-const side=(g,d)=>shape(g,d)+'<g transform="translate(160 0) scale(-1 1)">'+shape(g,d)+'</g>';
-return ('<svg viewBox="0 0 160 330" style="width:100%;max-width:210px" aria-hidden="true"><defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#a0aaa5"/><stop offset=".45" stop-color="#414b47"/><stop offset="1" stop-color="#171e1b"/></linearGradient><linearGradient id="lit" x1="0" y1="0" x2="1" y2=".8"><stop stop-color="#b4ffda"/><stop offset=".5" stop-color="#42dc8b"/><stop offset="1" stop-color="#146a43"/></linearGradient></defs><ellipse cx="80" cy="319" rx="53" ry="7" fill="#26352a"/><path d="M65 39 Q60 32 61 23 Q60 8 72 5 Q80 2 88 5 Q100 8 99 23 Q100 32 95 39 L91 49 Q110 52 123 65 Q133 80 134 104 L145 155 149 178 140 185 130 172 122 133 113 107 105 145 111 183 108 223 104 249 106 278 101 307 112 316 89 316 85 279 80 241 75 279 71 316 48 316 59 307 54 278 56 249 52 223 49 183 55 145 47 107 38 133 30 172 20 185 11 178 15 155 26 104 Q27 80 37 65 Q50 52 69 49Z" fill="url(#metal)" stroke="#839187" stroke-width=".7"/>'+side('Ombros','M39 65 Q51 53 62 58 Q60 76 48 89 Q34 86 34 76Z')+side(back?'Costas':'Peito',back?'M65 52 Q79 65 77 91 L57 105 48 88Z':'M62 59 Q73 57 78 66 L77 88 Q61 98 49 86 Q56 73 62 59Z')+side(back?'Tríceps':'Bíceps','M34 89 Q43 85 47 96 L39 125 Q29 130 28 116Z')+side(back?'Costas':'Abdômen',back?'M57 96 Q70 88 77 97 L76 140 59 129Z':'M63 96 Q70 91 77 96 L77 109 63 108Z M62 111 L77 112 77 125 61 124Z M61 127 L77 128 77 143 58 137Z')+side(back?'Posterior e glúteos':'Quadríceps',back?'M57 144 Q70 137 78 148 L77 172 Q62 180 54 166Z M54 175 Q65 181 77 176 L72 230 Q60 241 56 222Z':'M57 147 Q70 143 77 154 L73 207 Q70 229 61 234 Q50 219 53 194Z M58 171 Q64 162 67 174 L64 215 58 223Z')+side('Panturrilhas','M59 242 Q68 235 73 245 L68 283 Q61 293 58 279Z')+'<g fill="none" stroke="#b5c3b8" opacity=".23" stroke-width=".8"><path d="M80 50V143 M35 135L24 169 M125 135L136 169 M65 247L63 280 M95 247L97 280"/><path d="M69 19Q80 14 91 19 M72 34Q80 38 88 34 M80 20L78 29L82 29 M66 45L80 55L94 45 M49 91Q55 112 58 132 M111 91Q105 112 102 132 M58 235Q65 240 73 235 M87 235Q95 240 102 235"/></g></svg>').replace(/id="(metal|lit)"/g,(_,id)=>'id="'+id+suffix+'"').replace(/url\(#(metal|lit)\)/g,(_,id)=>'url(#'+id+suffix+')');}
-body.innerHTML='<span class="eyebrow">AURVIK TITAN · ANATOMY EDITION</span><h2>Seus músculos na semana</h2><p class="muted">Verde indica séries concluídas com repetições positivas em treinos finalizados nesta semana. Cinza indica ausência de registros, não falta de recuperação.</p><div style="display:flex;justify-content:center;gap:12px;text-align:center;background:radial-gradient(ellipse at center,#26392a,#101412 75%);border-radius:18px;padding:14px"><div>'+figure(false)+'<p>Frente</p></div><div>'+figure(true)+'<p>Costas</p></div></div><div style="display:flex;flex-wrap:wrap;gap:8px">'+Object.keys(counts).map(g=>'<button type="button" class="train-btn" data-muscle="'+g+'" aria-pressed="'+(selected===g)+'" style="min-height:44px;white-space:normal;'+(selected===g?'border:1px solid #b4f65a;color:#b4f65a':'')+'">'+g+' · '+counts[g]+'</button>').join('')+'</div><p style="margin-top:14px"><strong>'+selected+': '+counts[selected]+' séries concluídas</strong></p><p class="muted small">Classificação aproximada pelo grupo principal da biblioteca; não contabiliza músculos secundários nem registros manuais.</p>';}
-body.addEventListener('click',e=>{const g=e.target.closest('[data-muscle]')?.dataset.muscle;if(g&&muscleGroups[g]){selected=g;drawBody();}});root.addEventListener('click',drawBody);drawBody();
+function figure(back) {
+  const id = back ? 'titanBack' : 'titanFront';
+  const gradient = (name, light, mid, dark) =>
+    `<linearGradient id="${id}${name}" x2="95%" y2="42%"><stop stop-color="${mid}"/><stop offset=".28" stop-color="${light}"/><stop offset=".78" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`;
+  const part = (group, d) => {
+    const active = selected === group;
+    const fill = !group ? 'base' : counts[group] ? 'green' : 'steel';
+    return `<path d="${d}" fill="url(#${id}${fill})" stroke="${active?'#eaffc9':'#101714'}" stroke-width="${active?1.15:.65}" stroke-linejoin="round" ${group ? 'data-muscle="'+group+'" style="cursor:pointer"' : ''}/>`;
+  };
+  const upper = back ? [
+    part('Costas','M73 36L66 45L50 51Q64 55 72 75L79 94V46Z'),
+    part('Costas','M51 58Q62 59 72 77L78 94L65 88L49 74Z'),
+    part('Costas','M49 79Q60 89 77 96L65 119L60 134L56 111Z'),
+    part('Costas','M78 99Q66 117 64 136L79 150Z'),
+    part('Tríceps','M36 78Q44 78 47 87L41 103L39 89Q36 104 29 109Q28 94 36 78Z')
+  ] : [
+    part('Peito','M51 59Q65 52 78 61L79 81Q72 90 57 85L46 78Z'),
+    part('Bíceps','M37 79Q48 80 46 91Q43 104 32 111Q29 93 37 79Z'),
+    part('Abdômen','M54 86L66 90L64 99L55 94ZM55 97L64 102L63 112L57 106ZM58 109L63 115L66 138L56 127Z'),
+    part('Abdômen','M67 89L79 86V99L66 100ZM66 102L79 101V113L65 112ZM65 114L79 115V127L66 125ZM66 127L79 129V151Q69 142 66 127Z')
+  ];
+  const lower = back ? [
+    part('Posterior e glúteos','M54 140Q61 130 78 149L79 165Q75 177 51 168Q48 155 54 140Z'),
+    part('Posterior e glúteos','M51 170Q56 175 62 175L68 206L58 226Q51 206 51 170ZM64 175L78 170Q77 199 71 222L69 205Z'),
+    part('Panturrilhas','M61 231Q47 248 56 268Q65 266 64 249L68 231Q79 250 70 264L65 269L65 250Z')
+  ] : [
+    part('Quadríceps','M54 144Q44 177 55 204L61 214Q54 185 62 163ZM63 153Q74 166 68 189L64 212Q55 188 63 153ZM78 166L75 210Q70 223 66 214L72 184Z'),
+    part(null,'M58 218Q65 214 72 220L68 231L61 229ZM57 234Q49 247 57 271L61 289L61 258ZM71 234Q76 250 67 285L64 252Z')
+  ];
+  const half = [
+    part(null,'M80 31L72 32L69 44L49 51Q32 54 33 77L27 109Q20 116 18 132L14 151L8 161L7 169L13 162L11 177L16 181L23 167L22 154L37 125L41 112L49 87L57 116L55 132Q46 155 49 185L56 219L56 233Q49 247 54 265L59 294L57 304L47 313Q45 319 63 317L70 314L69 294L74 260L72 229L76 204L80 165Z'),
+    part(null,'M27 112L36 115L17 152Q18 127 27 112ZM39 112L35 127L21 151Z'),
+    part('Ombros','M33 80Q30 58 47 53L58 54Q48 60 45 76Z'),
+    ...upper, ...lower
+  ].join('');
+  return `<svg viewBox="0 0 160 328" style="width:100%;max-width:210px;display:block;margin:auto" aria-hidden="true">
+    <defs>${gradient('base','#66716f','#404947','#29322f')}${gradient('steel','#929e9b','#586562','#293330')}${gradient('green','#c5ff80','#68ce74','#146342')}</defs>
+    <ellipse cx="80" cy="317" rx="49" ry="5" fill="#090e0c"/>
+    ${half}<g transform="translate(160 0) scale(-1 1)">${half}</g>
+    ${part(null,'M80 5Q62 5 65 25L68 35L76 42H84L92 35L95 25Q98 5 80 5Z')}
+    <path pointer-events="none" fill="none" stroke="#c2d2cc" opacity=".33" stroke-width=".8" d="${back?'M70 32Q80 27 90 32M80 45V141':'M68 22L76 24M92 22L84 24M80 24L78 30H82M76 35H84M70 42L80 56L90 42'}"/>
+  </svg>`;
+}
+body.innerHTML='<span class="eyebrow">AURVIK TITAN · ANATOMY EDITION</span><h2>Seus músculos na semana</h2><p class="muted">Verde indica séries concluídas na semana. O contorno claro mostra a seleção. Toque no mapa ou escolha um grupo abaixo.</p><div style="display:flex;justify-content:center;gap:6px;text-align:center;background:radial-gradient(ellipse at center,#26392a,#101412 75%);border-radius:18px;padding:10px;margin-bottom:14px"><div style="flex:1;min-width:0">'+figure(false)+'<p>Frente</p></div><div style="flex:1;min-width:0">'+figure(true)+'<p>Costas</p></div></div><div style="display:flex;flex-wrap:wrap;gap:8px">'+Object.keys(counts).map(g=>'<button type="button" class="train-btn" data-muscle="'+g+'" aria-pressed="'+(selected===g)+'" style="min-height:44px;white-space:normal;'+(selected===g?'border:1px solid #b4f65a;color:#b4f65a':'')+'">'+g+' · '+counts[g]+'</button>').join('')+'</div><p role="status" style="margin-top:14px"><strong>'+selected+': '+counts[selected]+(counts[selected]===1?' série concluída':' séries concluídas')+'</strong></p><p class="muted small">Contamos séries com repetições positivas em treinos finalizados, apenas no grupo principal. Registros manuais ficam de fora. O mapa não mede recuperação.</p>';}
+body.addEventListener('click',e=>{const g=e.target.closest('[data-muscle]')?.dataset.muscle;if(g&&muscleGroups[g]){const keyboardTarget=e.target.closest('button');
+selected=g;
+drawBody();
+if(keyboardTarget) body.querySelector('button[aria-pressed="true"]').focus({preventScroll:true});}});root.addEventListener('click',drawBody);drawBody();
 
 })();

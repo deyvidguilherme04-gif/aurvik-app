@@ -23,6 +23,16 @@
   function cleanName(value) {
     return typeof value==='string' ? value.trim().replace(/\s+/g,' ') : '';
   }
+  function cleanWeights(raw, ids) {
+    const out=Object.create(null);
+    for(const id of ids) {
+      const v=raw && Object.hasOwn(raw,id)?raw[id]:null;
+      if(typeof v!=='string'&&typeof v!=='number')continue;
+      const t=String(v).trim().replace(',','.');
+      if(/^\d+(?:\.\d+)?$/.test(t)&&Number(t)>0&&Number(t)<=5000)out[id]=Number(t);
+    }
+    return out;
+  }
   function readData(raw, base) {
     raw=raw && typeof raw==='object' && !Array.isArray(raw)?raw:{};
     const seen=new Set(base.map(x=>normalize(x.name)));
@@ -40,7 +50,7 @@
     for(const idea of Array.isArray(raw.ideas)?raw.ideas:[]) {
       if(ideas.length>=30)break;
       const ingredients=validIds(idea?.ids);
-      if(meals.includes(idea?.meal)&&ingredients.length&&!ideas.some(x=>x.meal===idea.meal&&x.ids.join('|')===ingredients.join('|')))ideas.push({meal:idea.meal,ids:ingredients});
+      if(meals.includes(idea?.meal)&&ingredients.length&&!ideas.some(x=>x.meal===idea.meal&&x.ids.join('|')===ingredients.join('|')))ideas.push({meal:idea.meal,ids:ingredients,weights:cleanWeights(idea.weights,ingredients)});
     }
     return {version:1,available:validIds(raw.available),habitual:validIds(raw.habitual),custom,ideas};
   }
@@ -180,7 +190,7 @@
     }
     function drawSaved() {
       find('pantry-saved-count').textContent='('+data.ideas.length+')';
-      find('pantry-saved-list').innerHTML=data.ideas.length?data.ideas.map((idea,i)=>'<div class="pantry-saved-item"><div><strong>'+esc(idea.meal)+'</strong><p class="muted small">'+esc(idea.ids.map(id=>lookup(id)?.name).filter(Boolean).join(' · '))+'</p></div><div><button type="button" class="train-btn" data-open-idea="'+i+'">Abrir</button><button type="button" class="train-btn" data-delete-idea="'+i+'">Excluir</button></div></div>').join(''):'<p class="muted small">Ainda não há ideias salvas.</p>';
+      find('pantry-saved-list').innerHTML=data.ideas.length?data.ideas.map((idea,i)=>'<div class="pantry-saved-item"><div><strong>'+esc(idea.meal)+'</strong><p class="muted small">'+esc(idea.ids.map(id=>(lookup(id)?.name||'')+(idea.weights?.[id]?' · '+idea.weights[id]+' g':'')).filter(Boolean).join(' · '))+'</p></div><div><button type="button" class="train-btn" data-open-idea="'+i+'">Abrir</button><button type="button" class="train-btn" data-delete-idea="'+i+'">Excluir</button></div></div>').join(''):'<p class="muted small">Ainda não há ideias salvas.</p>';
       find('pantry-custom-list').innerHTML=data.custom.map(f=>'<div class="pantry-saved-item"><span>'+esc(f.name)+'</span><button type="button" class="train-btn" data-delete-custom="'+esc(f.id)+'" aria-label="Excluir '+esc(f.name)+' do catálogo">Excluir</button></div>').join('');
     }
     function resetIdea(){current=null;weights=Object.create(null);openedSaved=false;variant=0;drawResult();}
@@ -228,12 +238,13 @@
       else if(d.action==='add'&&current){const id=find('pantry-add')?.value;if(selection().includes(id)&&!current.ids.includes(id)){current.ids.push(id);drawResult();find('pantry-result-heading')?.focus({preventScroll:true});say('Alimento incluído na ideia.');}}
       else if(d.remove&&current?.ids.includes(d.remove)){current.ids=current.ids.filter(id=>id!==d.remove);delete weights[d.remove];drawResult();find('pantry-result-heading')?.focus({preventScroll:true});say('Alimento retirado da ideia.');}
       else if(d.action==='save-idea'&&current?.ids.length){
-        const idea={meal:current.meal,ids:[...current.ids]};
-        if(data.ideas.some(x=>x.meal===idea.meal&&x.ids.join('|')===idea.ids.join('|')))return say('Esta ideia já está salva.');
+        const idea={meal:current.meal,ids:[...current.ids],weights:cleanWeights(weights,current.ids)};
+        const existing=data.ideas.findIndex(x=>x.meal===idea.meal&&x.ids.join('|')===idea.ids.join('|'));
+        if(existing>=0){data.ideas[existing]=idea;persist();drawSaved();return say('Ideia atualizada neste navegador.');}
         if(data.ideas.length>=30)return say('Limite de 30 ideias. Exclua uma para salvar outra.');
         data.ideas.unshift(idea);persist();drawSaved();say('Ideia salva neste navegador. Não foi registrada no diário.');
       } else if(/^\d+$/.test(d.openIdea)&&data.ideas[Number(d.openIdea)]) {
-        const idea=data.ideas[Number(d.openIdea)];current={meal:idea.meal,ids:[...idea.ids]};weights=Object.create(null);openedSaved=true;find('pantry-meal').value=idea.meal;drawResult();say('Ideia salva aberta. Confira se ainda possui os ingredientes.');
+        const idea=data.ideas[Number(d.openIdea)];current={meal:idea.meal,ids:[...idea.ids]};weights=cleanWeights(idea.weights,idea.ids);openedSaved=true;find('pantry-meal').value=idea.meal;drawResult();say('Ideia salva aberta. Confira se ainda possui os ingredientes.');
         find('pantry-result-heading')?.focus({preventScroll:true});find('pantry-result').scrollIntoView({block:'start'});
       } else if(/^\d+$/.test(d.deleteIdea)&&data.ideas[Number(d.deleteIdea)]) {
         data.ideas.splice(Number(d.deleteIdea),1);persist();drawSaved();say('Ideia excluída.');

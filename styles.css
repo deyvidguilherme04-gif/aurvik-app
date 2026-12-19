@@ -34,3 +34,33 @@
 /* NUTRI: native, keyboard-accessible selection with mobile touch target. */
 .nutri-swap{min-height:44px;width:100%;min-width:0;max-width:100%;background:#202a24;color:var(--text);border:1px solid #405347;border-radius:9px;padding:8px;font-size:16px;color-scheme:dark;text-overflow:ellipsis}
 .nutri-swap:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+
+/* NUTRI · Despensa e montagem local */
+.pantry-card{background:linear-gradient(145deg,#1b231d,var(--panel));border-color:#3b513d;overflow-wrap:anywhere;scroll-margin-top:20px}
+.pantry-card h2{font-size:24px}.pantry-card p{line-height:1.6}.pantry-card .small{font-size:12px}
+.pantry-modes,.pantry-action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.pantry-card button{min-height:44px;margin:0;white-space:normal;overflow-wrap:anywhere}
+.pantry-card button[aria-pressed=true]{border-color:var(--green);color:var(--green);background:#263726}
+.pantry-card button:focus-visible,.pantry-card summary:focus-visible,.pantry-food:focus-within,.pantry-card input:focus-visible,.pantry-card select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.pantry-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.pantry-card label:not(.pantry-food){display:grid;gap:6px;font-size:12px;color:#c3d0c5;font-weight:600}
+.pantry-card input:not([type=checkbox]),.pantry-card select{background:#0e1410;border:1px solid #405347;border-radius:10px;color:var(--text);width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px;font-size:16px;color-scheme:dark}
+.pantry-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px}
+.pantry-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:7px;max-height:270px;overflow:auto;padding:4px}
+.pantry-food{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:10px;padding:8px;background:#121a14;min-width:0;min-height:44px;cursor:pointer;font-size:13px}
+.pantry-food:has(input:checked){border-color:var(--green);background:#263726;color:var(--green2)}
+.pantry-food input{width:19px;height:19px;flex:none;accent-color:var(--green);margin:0}
+.pantry-selected{display:flex;align-items:start;justify-content:space-between;gap:12px;margin:12px 0}
+.pantry-selected p{margin:0;flex:1}.pantry-card details{padding:12px 0;border-top:1px solid var(--line)}
+.pantry-card summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}.pantry-card summary::before{content:'+';color:var(--green);margin-right:3px}.pantry-card details[open]>summary::before{content:'−'}
+.pantry-compose{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
+.pantry-compose>p{margin:0}.pantry-compose>.primary-btn{width:100%}.pantry-card button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.pantry-result-card{background:#101713;border:1px solid #405347;border-radius:14px;padding:14px;display:grid;gap:10px}
+.pantry-result-card h3,.pantry-result-card p{margin:0}.pantry-note{background:#243126;border-radius:8px;padding:9px;font-size:12px;color:#d1e8ce}
+.pantry-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:7px;border-bottom:1px solid var(--line);padding:10px 0}
+.pantry-item>div small{display:block;line-height:1.5;margin-top:4px}.pantry-weight,.pantry-item>[data-estimate]{grid-column:1/-1}
+.pantry-saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.pantry-saved-item>div:first-child{min-width:0}.pantry-saved-item p{margin:4px 0}.pantry-saved-item>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
+#pantry-status{min-height:1.4em;color:var(--green2)}
+@media(max-width:480px){.pantry-filters{grid-template-columns:1fr}.pantry-list{grid-template-columns:repeat(2,minmax(0,1fr))}.pantry-selected{flex-direction:column}.pantry-food{font-size:12px;padding:7px;gap:6px}.pantry-card .train-btn{padding:8px;font-size:12px}.pantry-result-card{padding:10px}.pantry-saved-item{align-items:start;flex-direction:column}}
+@media(max-width:330px){.pantry-list,.pantry-action-row{grid-template-columns:1fr}}
